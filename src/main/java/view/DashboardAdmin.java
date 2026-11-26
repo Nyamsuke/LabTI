@@ -114,7 +114,6 @@ public class DashboardAdmin extends DashboardBase {
         return button;
     }
 
-    /** Handler laporan dari kode yang diberikan: menampilkan preview JasperViewer. */
     private void reportActionPerformed(java.awt.event.ActionEvent evt) {
         try {
             JasperPrint jp = buatJasperPrint();
@@ -124,7 +123,6 @@ public class DashboardAdmin extends DashboardBase {
         }
     }
 
-    /** Membuka dialog printer untuk mencetak laporan langsung. */
     private void cetakLaporan() {
         try {
             JasperPrint jp = buatJasperPrint();
@@ -137,11 +135,9 @@ public class DashboardAdmin extends DashboardBase {
         }
     }
 
-    /** Menyusun JasperPrint: compile .jrxml -> isi dengan koneksi Spring DataSource. */
     private JasperPrint buatJasperPrint() throws Exception {
         JasperReport jr = kompilLaporan();
 
-        // Koneksi database dari Spring DataSource
         ApplicationContext context = Main.getContext();
         DataSource ds = context.getBean(DataSource.class);
         try (Connection conn = ds.getConnection()) {
@@ -156,7 +152,6 @@ public class DashboardAdmin extends DashboardBase {
             return JasperCompileManager.compileReport(file.getAbsolutePath());
         }
 
-        // Fallback saat aplikasi dijalankan dari JAR: baca dari classpath
         try (InputStream in = getClass().getResourceAsStream("/reports/" + NAMA_LAPORAN)) {
             if (in == null) {
                 throw new FileNotFoundException("File laporan " + NAMA_LAPORAN

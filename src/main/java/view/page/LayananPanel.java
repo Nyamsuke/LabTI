@@ -26,9 +26,6 @@ import model.Layanan;
 import util.Dialog;
 import util.Theme;
 
-/**
- * Panel daftar layanan. Dipakai admin (CRUD) dan user (read-only).
- */
 public class LayananPanel extends JPanel {
 
     private static final String[] KOLOM = {

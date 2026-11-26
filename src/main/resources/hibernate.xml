@@ -4,7 +4,6 @@
         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
 <hibernate-configuration>
     <session-factory>
-        <!-- Konfigurasi Hibernate mandiri. Saat dipakai lewat Spring, DataSource berasal dari applicationContext.xml. -->
         <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
         <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/valorant_joki?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=Asia/Jakarta&amp;characterEncoding=UTF-8</property>
         <property name="hibernate.connection.username">root</property>

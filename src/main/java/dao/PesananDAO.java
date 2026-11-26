@@ -123,7 +123,6 @@ public class PesananDAO {
         }
     }
 
-    /** Mengubah status sekaligus mencatat perubahan ke riwayat_status. */
     public void updateStatus(int id, String statusBaru) {
         EntityManager em = entityManagerFactory.createEntityManager();
         EntityTransaction transaction = em.getTransaction();

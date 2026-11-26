@@ -21,7 +21,6 @@ import model.Pesanan;
 import util.Dialog;
 import util.Session;
 
-/** Form pemesanan layanan untuk user. */
 public class PesanPanel extends JPanel {
 
     private final PesananDAO pesananDAO;

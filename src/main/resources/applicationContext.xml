@@ -11,10 +11,8 @@
            http://www.springframework.org/schema/tx
            https://www.springframework.org/schema/tx/spring-tx.xsd">
 
-    <!-- Konfigurasi alternatif: DAO @Repository discan otomatis -->
     <context:component-scan base-package="dao"/>
 
-    <!-- DataSource: koneksi ke MySQL -->
     <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
         <property name="driverClassName" value="com.mysql.cj.jdbc.Driver"/>
         <property name="url"
@@ -23,7 +21,6 @@
         <property name="password" value="123"/>
     </bean>
 
-    <!-- EntityManagerFactory JPA memindai entity di package model -->
     <bean id="entityManagerFactory"
           class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
         <property name="dataSource" ref="dataSource"/>
@@ -40,7 +37,6 @@
         </property>
     </bean>
 
-    <!-- Transaction manager untuk JPA -->
     <bean id="transactionManager" class="org.springframework.orm.jpa.JpaTransactionManager">
         <property name="entityManagerFactory" ref="entityManagerFactory"/>
     </bean>

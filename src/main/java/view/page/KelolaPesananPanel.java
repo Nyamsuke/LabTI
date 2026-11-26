@@ -31,7 +31,6 @@ import model.User;
 import util.Dialog;
 import util.Theme;
 
-/** Panel admin untuk melihat, mencari, dan mengubah status pesanan. */
 public class KelolaPesananPanel extends JPanel {
 
     private static final String[] KOLOM = {

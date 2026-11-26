@@ -22,7 +22,6 @@ import util.Dialog;
 import util.Session;
 import util.Theme;
 
-/** Daftar pesanan milik user yang sedang login (read-only). */
 public class PesananSayaPanel extends JPanel {
 
     private static final String[] KOLOM = {
