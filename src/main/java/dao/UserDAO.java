@@ -33,6 +33,15 @@ public class UserDAO {
         }
     }
 
+    public User findById(int id) {
+        EntityManager em = entityManagerFactory.createEntityManager();
+        try {
+            return em.find(User.class, id);
+        } finally {
+            em.close();
+        }
+    }
+
     public boolean usernameExists(String username) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {

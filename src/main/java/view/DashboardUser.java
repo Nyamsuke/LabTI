@@ -1,6 +1,7 @@
 package view;
 
 import dao.LayananDAO;
+import dao.PesananDAO;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import javax.swing.BorderFactory;
@@ -13,6 +14,8 @@ import util.Session;
 import util.Theme;
 import view.component.NavButton;
 import view.page.LayananPanel;
+import view.page.PesanPanel;
+import view.page.PesananSayaPanel;
 
 public class DashboardUser extends DashboardBase {
 
@@ -27,6 +30,17 @@ public class DashboardUser extends DashboardBase {
         NavButton navLayanan = addNav("Daftar Layanan", "layanan", layananPanel,
                 "Daftar Layanan", "Lihat layanan joki yang tersedia");
         navLayanan.addActionListener(e -> layananPanel.refresh());
+
+        PesananDAO pesananDAO = Main.getContext().getBean(PesananDAO.class);
+        PesananSayaPanel pesananSayaPanel = new PesananSayaPanel(pesananDAO, layananDAO);
+        PesanPanel pesanPanel = new PesanPanel(pesananDAO, layananDAO, pesananSayaPanel::refresh);
+        NavButton navPesan = addNav("Pesan Layanan", "pesan", pesanPanel,
+                "Pesan Layanan", "Pilih layanan dan kirim akun Valorant");
+        navPesan.addActionListener(e -> pesanPanel.muatUlangLayanan());
+
+        NavButton navPesananSaya = addNav("Pesanan Saya", "pesananSaya", pesananSayaPanel,
+                "Pesanan Saya", "Lihat riwayat pesanan Anda");
+        navPesananSaya.addActionListener(e -> pesananSayaPanel.refresh());
 
         showPage("beranda", "Dashboard", "Selamat datang di panel user");
     }

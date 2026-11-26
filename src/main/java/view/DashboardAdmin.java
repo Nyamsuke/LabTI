@@ -1,6 +1,9 @@
 package view;
 
 import dao.LayananDAO;
+import dao.PesananDAO;
+import dao.RiwayatStatusDAO;
+import dao.UserDAO;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -30,6 +33,7 @@ import util.Dialog;
 import util.Session;
 import util.Theme;
 import view.component.NavButton;
+import view.page.KelolaPesananPanel;
 import view.page.LayananPanel;
 
 public class DashboardAdmin extends DashboardBase {
@@ -48,6 +52,15 @@ public class DashboardAdmin extends DashboardBase {
         NavButton navLayanan = addNav("Kelola Layanan", "layanan", layananPanel,
                 "Kelola Layanan", "Tambah, ubah, hapus, dan atur status layanan");
         navLayanan.addActionListener(e -> layananPanel.refresh());
+
+        PesananDAO pesananDAO = Main.getContext().getBean(PesananDAO.class);
+        UserDAO userDAO = Main.getContext().getBean(UserDAO.class);
+        RiwayatStatusDAO riwayatDAO = Main.getContext().getBean(RiwayatStatusDAO.class);
+        KelolaPesananPanel kelolaPesananPanel = new KelolaPesananPanel(
+                pesananDAO, userDAO, layananDAO, riwayatDAO);
+        NavButton navPesanan = addNav("Kelola Pesanan", "pesanan", kelolaPesananPanel,
+                "Kelola Pesanan", "Lihat dan kelola pesanan masuk");
+        navPesanan.addActionListener(e -> kelolaPesananPanel.refresh());
 
         showPage("beranda", "Dashboard", "Selamat datang di panel admin");
     }
