@@ -94,7 +94,7 @@ CREATE TABLE `pesanan` (
   `id_user` int NOT NULL,
   `id_layanan` int NOT NULL,
   `id_akun_valorant` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
-  `password_valorant` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
+  `password_valorant` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `tanggal_pesanan` datetime DEFAULT CURRENT_TIMESTAMP,
   `total_harga` decimal(12,2) NOT NULL,
   `status_pesanan` enum('Menunggu Pembayaran','Menunggu Konfirmasi','Diproses','Selesai','Dibatalkan') COLLATE utf8mb4_general_ci DEFAULT 'Menunggu Pembayaran',

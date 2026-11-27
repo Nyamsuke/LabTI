@@ -8,8 +8,9 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.math.BigDecimal;
+import java.util.LinkedHashSet;
 import java.util.List;
-import javax.swing.BorderFactory;
+import java.util.Set;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -19,7 +20,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import model.Layanan;
@@ -41,6 +41,12 @@ public class LayananPanel extends JPanel {
         }
     };
     private final JTable tabel = new JTable(tableModel);
+    private final JTextField txtCari = Theme.field(new JTextField(14));
+    private final JComboBox<String> cmbRank = Theme.comboBox(new JComboBox<>());
+    private final JComboBox<String> cmbStatusFilter = Theme.comboBox(
+            new JComboBox<>(new String[]{"Semua Status", "Aktif", "Nonaktif"}));
+    private boolean sedangMuatFilter;
+
     private final JButton btnEdit;
     private final JButton btnHapus;
     private final JButton btnStatus;
@@ -53,14 +59,17 @@ public class LayananPanel extends JPanel {
         setBorder(new EmptyBorder(4, 28, 22, 28));
         setLayout(new BorderLayout(0, 12));
 
+        JPanel utara = new JPanel(new BorderLayout(0, 10));
+        utara.setOpaque(false);
+
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
-        JLabel judul = Theme.label(admin ? "KELOLA LAYANAN" : "DAFTAR LAYANAN",
+        JLabel judul = Theme.label(admin ? "MANAJEMEN LAYANAN" : "DAFTAR LAYANAN",
                 Theme.TEXT, 16, true);
         JLabel keterangan = Theme.label(
-                admin ? "Tambah, ubah, hapus, dan atur status layanan joki."
-                        : "Pilihan layanan joki yang tersedia saat ini.",
+                admin ? "Tambah, ubah, hapus, cari, dan atur status layanan joki."
+                        : "Cari dan pilih paket layanan peningkatan rank Valorant yang tersedia.",
                 Theme.MUTED, 11, false);
         keterangan.setBorder(new EmptyBorder(4, 0, 0, 0));
 
@@ -100,26 +109,64 @@ public class LayananPanel extends JPanel {
         btnRefresh.addActionListener(e -> refresh());
         aksi.add(btnRefresh);
         header.add(aksi, BorderLayout.EAST);
-        add(header, BorderLayout.NORTH);
+        utara.add(header, BorderLayout.NORTH);
 
-        tabel.setRowHeight(30);
-        tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabel.setBackground(Theme.CARD);
-        tabel.setForeground(Theme.TEXT);
-        tabel.setGridColor(Theme.BORDER);
-        tabel.setSelectionBackground(Theme.RED);
-        tabel.setSelectionForeground(Theme.TEXT);
-        tabel.setFont(Theme.regular(12));
-        tabel.getTableHeader().setFont(Theme.bold(11));
-        tabel.getTableHeader().setBackground(Theme.SIDEBAR);
-        tabel.getTableHeader().setForeground(Theme.TEXT);
+        JPanel barFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        barFilter.setOpaque(false);
+
+        barFilter.add(Theme.label("Cari:", Theme.MUTED, 11, true));
+        txtCari.setPreferredSize(new Dimension(200, 38));
+        txtCari.setMaximumSize(new Dimension(200, 38));
+        txtCari.addActionListener(e -> refresh());
+        barFilter.add(txtCari);
+
+        barFilter.add(Theme.label("Rank Awal:", Theme.MUTED, 11, true));
+        cmbRank.setPreferredSize(new Dimension(150, 38));
+        cmbRank.addItem("Semua Rank");
+        cmbRank.addActionListener(e -> {
+            if (!sedangMuatFilter) {
+                muatTabel();
+            }
+        });
+        barFilter.add(cmbRank);
+
+        if (admin) {
+            barFilter.add(Theme.label("Status:", Theme.MUTED, 11, true));
+            cmbStatusFilter.setPreferredSize(new Dimension(140, 38));
+            cmbStatusFilter.addActionListener(e -> {
+                if (!sedangMuatFilter) {
+                    muatTabel();
+                }
+            });
+            barFilter.add(cmbStatusFilter);
+        }
+
+        JButton btnCari = tombol("FILTER", false);
+        btnCari.addActionListener(e -> muatTabel());
+        barFilter.add(btnCari);
+
+        JButton btnReset = tombol("RESET", false);
+        btnReset.addActionListener(e -> {
+            sedangMuatFilter = true;
+            txtCari.setText("");
+            cmbRank.setSelectedIndex(0);
+            cmbStatusFilter.setSelectedIndex(0);
+            sedangMuatFilter = false;
+            refresh();
+        });
+        barFilter.add(btnReset);
+
+        utara.add(barFilter, BorderLayout.SOUTH);
+        add(utara, BorderLayout.NORTH);
+
+        JScrollPane scroll = Theme.scrollTable(tabel);
         tabel.getColumnModel().getColumn(0).setPreferredWidth(50);
         tabel.getColumnModel().getColumn(1).setPreferredWidth(180);
         tabel.getColumnModel().getColumn(2).setPreferredWidth(100);
         tabel.getColumnModel().getColumn(3).setPreferredWidth(100);
-        tabel.getColumnModel().getColumn(4).setPreferredWidth(120);
-        tabel.getColumnModel().getColumn(5).setPreferredWidth(90);
-        tabel.getColumnModel().getColumn(6).setPreferredWidth(240);
+        tabel.getColumnModel().getColumn(4).setPreferredWidth(130);
+        tabel.getColumnModel().getColumn(5).setPreferredWidth(95);
+        tabel.getColumnModel().getColumn(6).setPreferredWidth(260);
 
         if (admin) {
             tabel.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -137,40 +184,88 @@ public class LayananPanel extends JPanel {
             });
         }
 
-        JScrollPane scroll = new JScrollPane(tabel);
-        scroll.setBackground(Theme.CARD);
-        scroll.getViewport().setBackground(Theme.CARD);
-        scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         add(scroll, BorderLayout.CENTER);
-
         refresh();
     }
 
     private JButton tombol(String teks, boolean utama) {
         JButton button = Theme.button(teks, utama);
-        button.setMaximumSize(new Dimension(160, 40));
+        button.setMaximumSize(new Dimension(160, 38));
         return button;
     }
 
     public final void refresh() {
-        tableModel.setRowCount(0);
         try {
             List<Layanan> daftar = admin ? dao.findAll() : dao.findAktif();
-            for (Layanan l : daftar) {
-                tableModel.addRow(new Object[]{
-                    l.getId(),
-                    l.getNamaLayanan(),
-                    l.getRankAwal(),
-                    l.getRankTujuan(),
-                    l.getHargaFormat(),
-                    l.getStatus(),
-                    l.getDeskripsi() == null ? "" : l.getDeskripsi()
-                });
-            }
-            perbaruiTeksTombolStatus();
+            perbaruiPilihanRank(daftar);
+            muatTabel(daftar);
         } catch (RuntimeException ex) {
             Dialog.error(this, "Gagal memuat data layanan.\n\n" + ex.getMessage());
         }
+    }
+
+    private void perbaruiPilihanRank(List<Layanan> daftar) {
+        sedangMuatFilter = true;
+        String dipilih = (String) cmbRank.getSelectedItem();
+        Set<String> ranks = new LinkedHashSet<>();
+        ranks.add("Semua Rank");
+        for (Layanan l : daftar) {
+            if (l.getRankAwal() != null && !l.getRankAwal().isBlank()) {
+                ranks.add(l.getRankAwal());
+            }
+        }
+        cmbRank.removeAllItems();
+        for (String r : ranks) {
+            cmbRank.addItem(r);
+        }
+        if (dipilih != null && ranks.contains(dipilih)) {
+            cmbRank.setSelectedItem(dipilih);
+        } else {
+            cmbRank.setSelectedIndex(0);
+        }
+        sedangMuatFilter = false;
+    }
+
+    private void muatTabel() {
+        try {
+            List<Layanan> daftar = admin ? dao.findAll() : dao.findAktif();
+            muatTabel(daftar);
+        } catch (RuntimeException ex) {
+            Dialog.error(this, "Gagal memuat data layanan.\n\n" + ex.getMessage());
+        }
+    }
+
+    private void muatTabel(List<Layanan> daftar) {
+        tableModel.setRowCount(0);
+        String cari = txtCari.getText().trim().toLowerCase();
+        String rankFilter = String.valueOf(cmbRank.getSelectedItem());
+        String statusFilter = String.valueOf(cmbStatusFilter.getSelectedItem());
+
+        for (Layanan l : daftar) {
+            if (!"Semua Rank".equals(rankFilter) && !rankFilter.equalsIgnoreCase(l.getRankAwal())) {
+                continue;
+            }
+            if (admin && !"Semua Status".equals(statusFilter)
+                    && !statusFilter.equalsIgnoreCase(l.getStatus())) {
+                continue;
+            }
+            String gabungan = (l.getNamaLayanan() + " " + l.getRankAwal() + " "
+                    + l.getRankTujuan() + " " + l.getStatus() + " "
+                    + (l.getDeskripsi() == null ? "" : l.getDeskripsi())).toLowerCase();
+            if (!cari.isEmpty() && !gabungan.contains(cari)) {
+                continue;
+            }
+            tableModel.addRow(new Object[]{
+                l.getId(),
+                l.getNamaLayanan(),
+                l.getRankAwal(),
+                l.getRankTujuan(),
+                l.getHargaFormat(),
+                l.getStatus(),
+                l.getDeskripsi() == null ? "" : l.getDeskripsi()
+            });
+        }
+        perbaruiTeksTombolStatus();
     }
 
     private Layanan terpilih() {
@@ -252,7 +347,8 @@ public class LayananPanel extends JPanel {
             refresh();
         } catch (RuntimeException ex) {
             Dialog.error(this, "Gagal menghapus layanan.\n\n"
-                    + "Pastikan layanan belum dipakai oleh pesanan.\n\n" + ex.getMessage());
+                    + "Pastikan layanan belum dipakai oleh pesanan (atau nonaktifkan saja).\n\n"
+                    + ex.getMessage());
         }
     }
 
@@ -273,31 +369,31 @@ public class LayananPanel extends JPanel {
     }
 
     private Layanan tampilForm(Layanan sumber, String judul) {
-        JTextField txtNama = new JTextField(sumber.getNamaLayanan() == null ? "" : sumber.getNamaLayanan(), 20);
-        JTextField txtAwal = new JTextField(sumber.getRankAwal() == null ? "" : sumber.getRankAwal(), 20);
-        JTextField txtTujuan = new JTextField(sumber.getRankTujuan() == null ? "" : sumber.getRankTujuan(), 20);
-        JTextField txtHarga = new JTextField(
-                sumber.getHarga() == null ? "" : sumber.getHarga().toPlainString(), 20);
+        JTextField txtNama = Theme.field(
+                new JTextField(sumber.getNamaLayanan() == null ? "" : sumber.getNamaLayanan(), 22));
+        JTextField txtAwal = Theme.field(
+                new JTextField(sumber.getRankAwal() == null ? "" : sumber.getRankAwal(), 22));
+        JTextField txtTujuan = Theme.field(
+                new JTextField(sumber.getRankTujuan() == null ? "" : sumber.getRankTujuan(), 22));
+        JTextField txtHarga = Theme.field(new JTextField(
+                sumber.getHarga() == null ? "" : sumber.getHarga().stripTrailingZeros().toPlainString(), 22));
         JComboBox<String> cmbStatus = new JComboBox<>(new String[]{"Aktif", "Nonaktif"});
         cmbStatus.setSelectedItem(sumber.getStatus() == null ? "Aktif" : sumber.getStatus());
-        JTextArea txtDeskripsi = new JTextArea(
-                sumber.getDeskripsi() == null ? "" : sumber.getDeskripsi(), 3, 20);
-        txtDeskripsi.setLineWrap(true);
-        txtDeskripsi.setWrapStyleWord(true);
+        JTextArea txtDeskripsi = Theme.textArea(new JTextArea(
+                sumber.getDeskripsi() == null ? "" : sumber.getDeskripsi(), 3, 22));
 
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.weightx = 1;
+        gbc.gridy = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(4, 4, 4, 4);
+        gbc.insets = new Insets(5, 6, 5, 6);
 
-        tambahBaris(form, gbc, "Nama Layanan", Theme.field(txtNama));
-        tambahBaris(form, gbc, "Rank Awal", Theme.field(txtAwal));
-        tambahBaris(form, gbc, "Rank Tujuan", Theme.field(txtTujuan));
-        tambahBaris(form, gbc, "Harga (Rp)", Theme.field(txtHarga));
+        tambahBaris(form, gbc, "Nama Layanan", txtNama);
+        tambahBaris(form, gbc, "Rank Awal", txtAwal);
+        tambahBaris(form, gbc, "Rank Tujuan", txtTujuan);
+        tambahBaris(form, gbc, "Harga (Rp)", txtHarga);
         tambahBaris(form, gbc, "Status", cmbStatus);
-        tambahBaris(form, gbc, "Deskripsi", txtDeskripsi);
+        tambahBaris(form, gbc, "Deskripsi", new JScrollPane(txtDeskripsi));
 
         while (true) {
             int pilihan = JOptionPane.showConfirmDialog(this, form, judul,
@@ -339,8 +435,9 @@ public class LayananPanel extends JPanel {
 
     private void tambahBaris(JPanel panel, GridBagConstraints gbc, String label, java.awt.Component field) {
         gbc.gridx = 0;
+        gbc.weightx = 0;
         gbc.anchor = GridBagConstraints.WEST;
-        panel.add(Theme.label(label, Theme.MUTED, 11, true), gbc);
+        panel.add(new JLabel(label), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1;
         panel.add(field, gbc);

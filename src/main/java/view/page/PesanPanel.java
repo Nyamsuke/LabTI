@@ -7,19 +7,23 @@ import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import model.Layanan;
 import model.Pesanan;
 import util.Dialog;
 import util.Session;
+import util.Theme;
 
 public class PesanPanel extends JPanel {
 
@@ -27,51 +31,90 @@ public class PesanPanel extends JPanel {
     private final LayananDAO layananDAO;
     private final Runnable sesudahPesan;
 
-    private final JComboBox<Layanan> cmbLayanan = new JComboBox<>();
-    private final JTextField txtAkun = new JTextField(20);
-    private final JPasswordField txtPassword = new JPasswordField(20);
-    private final JLabel lblHarga = new JLabel("-");
+    private final JComboBox<Layanan> cmbLayanan = Theme.comboBox(new JComboBox<>());
+    private final JTextField txtAkun = Theme.field(new JTextField(24));
+    private final JPasswordField txtPassword = Theme.field(new JPasswordField(24));
+    private final JLabel lblTargetRank = Theme.label("-", Theme.TEXT, 13, false);
+    private final JLabel lblDeskripsi = Theme.label("-", Theme.MUTED, 12, false);
+    private final JLabel lblHarga = Theme.label("-", Theme.TEXT, 15, true);
 
     public PesanPanel(PesananDAO pesananDAO, LayananDAO layananDAO, Runnable sesudahPesan) {
         this.pesananDAO = pesananDAO;
         this.layananDAO = layananDAO;
         this.sesudahPesan = sesudahPesan;
 
+        setBackground(Theme.BG);
         setLayout(new BorderLayout(0, 12));
         setBorder(new EmptyBorder(4, 28, 22, 28));
 
         JPanel card = new JPanel(new GridBagLayout());
-        card.setBackground(util.Theme.CARD);
-        card.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                javax.swing.BorderFactory.createLineBorder(util.Theme.BORDER),
-                new EmptyBorder(24, 26, 24, 26)));
+        card.setBackground(Theme.CARD);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER),
+                new EmptyBorder(24, 28, 26, 28)));
 
-        JLabel judul = util.Theme.label("PESAN LAYANAN", util.Theme.TEXT, 16, true);
-        JLabel info = util.Theme.label(
-                "Pilih layanan dan masukkan akun Valorant yang akan dijoki.",
-                util.Theme.MUTED, 11, false);
-        info.setBorder(new EmptyBorder(4, 0, 14, 0));
+        JLabel judul = Theme.label("FORM PEMESANAN LAYANAN JOKI", Theme.TEXT, 16, true);
+        JLabel info = Theme.label(
+                "Pilih paket joki rank yang diinginkan, kemudian isi Identitas Akun Valorant Anda dengan benar.",
+                Theme.MUTED, 12, false);
+        info.setBorder(new EmptyBorder(4, 0, 12, 0));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(5, 4, 5, 4);
+        gbc.insets = new Insets(4, 4, 4, 4);
 
         card.add(judul, gbc);
         gbc.gridy++;
         card.add(info, gbc);
         gbc.gridy++;
 
-        tambahBaris(card, gbc, "Layanan", cmbLayanan);
-        tambahBaris(card, gbc, "Harga", lblHarga);
-        tambahBaris(card, gbc, "ID Akun Valorant", util.Theme.field(txtAkun));
-        tambahBaris(card, gbc, "Password Valorant", util.Theme.field(txtPassword));
+        tambahBaris(card, gbc, "Paket Layanan", cmbLayanan);
+        tambahBaris(card, gbc, "Target Peningkatan", lblTargetRank);
+        tambahBaris(card, gbc, "Deskripsi Paket", lblDeskripsi);
+        tambahBaris(card, gbc, "Total Biaya", lblHarga);
 
-        JButton btnPesan = util.Theme.button("KIRIM PESANAN", true);
+        JSeparator sep = new JSeparator();
+        sep.setForeground(Theme.BORDER);
+        sep.setBackground(Theme.BORDER);
         gbc.gridx = 0;
+        gbc.gridwidth = 2;
+        gbc.insets = new Insets(14, 4, 10, 4);
+        card.add(sep, gbc);
         gbc.gridy++;
-        gbc.insets = new Insets(18, 4, 0, 4);
+
+        JLabel subAkun = Theme.label("IDENTITAS AKUN VALORANT", Theme.TEXT, 13, true);
+        gbc.insets = new Insets(2, 4, 2, 4);
+        card.add(subAkun, gbc);
+        gbc.gridy++;
+
+        JLabel catatanAkun = Theme.label(
+                "Masukkan Riot ID / Username akun (contoh: PlayerOne#SEA). Password dienkripsi otomatis (AES-GCM).",
+                Theme.MUTED, 11, false);
+        gbc.insets = new Insets(0, 4, 10, 4);
+        card.add(catatanAkun, gbc);
+        gbc.gridy++;
+
+        tambahBaris(card, gbc, "ID Akun Valorant", txtAkun);
+        tambahBaris(card, gbc, "Password Valorant", txtPassword);
+
+        char defaultEcho = txtPassword.getEchoChar();
+        JCheckBox chkShow = Theme.checkBox("Tampilkan password Valorant");
+        chkShow.addActionListener(e -> txtPassword.setEchoChar(chkShow.isSelected() ? '\0' : defaultEcho));
+        gbc.gridx = 1;
+        gbc.gridwidth = 1;
+        gbc.weightx = 1;
+        gbc.insets = new Insets(0, 4, 8, 4);
+        card.add(chkShow, gbc);
+        gbc.gridy++;
+
+        JButton btnPesan = Theme.button("BUAT PESANAN SEKARANG", true);
+        gbc.gridx = 0;
+        gbc.gridwidth = 2;
+        gbc.insets = new Insets(14, 4, 0, 4);
         card.add(btnPesan, gbc);
 
         cmbLayanan.setRenderer(new DefaultListCellRenderer() {
@@ -81,10 +124,10 @@ public class PesanPanel extends JPanel {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof Layanan) {
                     Layanan l = (Layanan) value;
-                    setText(l.getNamaLayanan() + " (" + l.getRankAwal() + " - "
-                            + l.getRankTujuan() + ")");
+                    setText(l.getNamaLayanan() + "  (" + l.getRankAwal() + " -> "
+                            + l.getRankTujuan() + ")  -  " + l.getHargaFormat());
                 } else {
-                    setText("-- Pilih Layanan --");
+                    setText("-- Pilih Paket Layanan --");
                 }
                 return this;
             }
@@ -97,12 +140,16 @@ public class PesanPanel extends JPanel {
     }
 
     private void tambahBaris(JPanel panel, GridBagConstraints gbc, String label, Component field) {
+        gbc.gridwidth = 1;
         gbc.gridx = 0;
+        gbc.weightx = 0;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(5, 4, 5, 4);
-        panel.add(util.Theme.label(label, util.Theme.MUTED, 11, true), gbc);
+        gbc.insets = new Insets(6, 4, 6, 16);
+        panel.add(Theme.label(label, Theme.MUTED, 11, true), gbc);
+
         gbc.gridx = 1;
         gbc.weightx = 1;
+        gbc.insets = new Insets(6, 4, 6, 4);
         panel.add(field, gbc);
         gbc.gridy++;
     }
@@ -125,9 +172,16 @@ public class PesanPanel extends JPanel {
 
     private void perbaruiHarga() {
         Layanan l = (Layanan) cmbLayanan.getSelectedItem();
-        lblHarga.setText(l == null ? "-" : l.getHargaFormat());
-        lblHarga.setFont(util.Theme.bold(13));
-        lblHarga.setForeground(util.Theme.TEXT);
+        if (l == null) {
+            lblTargetRank.setText("-");
+            lblDeskripsi.setText("Tidak ada layanan aktif saat ini.");
+            lblHarga.setText("-");
+            return;
+        }
+        lblTargetRank.setText(l.getRankAwal() + "  \u2192  " + l.getRankTujuan());
+        lblDeskripsi.setText(l.getDeskripsi() == null || l.getDeskripsi().isBlank()
+                ? "-" : l.getDeskripsi());
+        lblHarga.setText(l.getHargaFormat());
     }
 
     private void kirimPesanan() {
@@ -140,7 +194,18 @@ public class PesanPanel extends JPanel {
             return;
         }
         if (akun.isEmpty() || password.isEmpty()) {
-            Dialog.warning(this, "ID akun dan password Valorant wajib diisi.");
+            Dialog.warning(this, "Identitas ID Akun Valorant dan Password wajib diisi.");
+            return;
+        }
+        if (akun.length() < 3) {
+            Dialog.warning(this, "ID Akun Valorant minimal 3 karakter (contoh: Nama#TAG).");
+            txtAkun.requestFocus();
+            return;
+        }
+
+        if (!Dialog.confirm(this, "Buat pesanan layanan \"" + layanan.getNamaLayanan() + "\"\n"
+                + "untuk akun Valorant \"" + akun + "\"\n"
+                + "dengan total biaya " + layanan.getHargaFormat() + "?")) {
             return;
         }
 
@@ -154,14 +219,18 @@ public class PesanPanel extends JPanel {
             pesanan.setStatusPesanan(Pesanan.MENUNGGU_PEMBAYARAN);
 
             Pesanan tersimpan = pesananDAO.insert(pesanan);
-            Dialog.info(this, "Pesanan berhasil dibuat.\n\nKode: "
-                    + tersimpan.getKodePesanan()
+            Dialog.info(this, "Pesanan berhasil dibuat!\n\n"
+                    + "Kode Pesanan: " + tersimpan.getKodePesanan()
+                    + "\nAkun Valorant: " + tersimpan.getIdAkunValorant()
+                    + "\nTotal Tagihan: " + tersimpan.getTotalFormat()
                     + "\nStatus: " + tersimpan.getStatusPesanan()
-                    + "\n\nSilakan lanjut ke pembayaran.");
+                    + "\n\nSilakan lanjutkan ke menu Pembayaran.");
 
             txtAkun.setText("");
             txtPassword.setText("");
-            sesudahPesan.run();
+            if (sesudahPesan != null) {
+                sesudahPesan.run();
+            }
         } catch (RuntimeException ex) {
             Dialog.error(this, "Gagal menyimpan pesanan.\n\n" + ex.getMessage());
         }

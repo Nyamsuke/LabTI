@@ -42,7 +42,7 @@ public class Pesanan {
     @Column(name = "id_akun_valorant", nullable = false, length = 100)
     private String idAkunValorant;
 
-    @Column(name = "password_valorant", nullable = false, length = 100)
+    @Column(name = "password_valorant", nullable = false, length = 255)
     private String passwordValorant;
 
     @Column(name = "tanggal_pesanan")

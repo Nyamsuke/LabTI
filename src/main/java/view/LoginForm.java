@@ -1,18 +1,19 @@
 package view;
 
 import dao.UserDAO;
-import main.Main; 
 import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
+import main.Main;
 import model.User;
 import util.Dialog;
 import util.Session;
@@ -22,16 +23,14 @@ public class LoginForm extends JFrame {
 
     private final JTextField txtUsername = Theme.field(new JTextField(20));
     private final JPasswordField txtPassword = Theme.field(new JPasswordField(20));
-    
     private final UserDAO dao = Main.getContext().getBean(UserDAO.class);
-    
     private int row;
 
     public LoginForm() {
-        setTitle("Joki Valorant");
+        setTitle("VALORANT JOKI - Login");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);
-        setSize(380, 400);
+        setSize(400, 440);
         setLocationRelativeTo(null);
         setContentPane(build());
     }
@@ -41,12 +40,16 @@ public class LoginForm extends JFrame {
         card.setBackground(Theme.CARD);
         card.setBorder(new EmptyBorder(24, 26, 26, 26));
 
+        char defaultEcho = txtPassword.getEchoChar();
+        JCheckBox chkShow = Theme.checkBox("Tampilkan password");
+        chkShow.addActionListener(e -> txtPassword.setEchoChar(chkShow.isSelected() ? '\0' : defaultEcho));
+
         JButton btnLogin = Theme.button("LOGIN", true);
-        JButton btnDaftar = Theme.button("Daftar Akun", false);
+        JButton btnDaftar = Theme.button("Daftar Akun Baru", false);
 
         JLabel judul = Theme.label("VALORANT JOKI", Theme.TEXT, 25, true);
         judul.setHorizontalAlignment(JLabel.CENTER);
-        JLabel sub = Theme.label("Silakan login ke akun kamu", Theme.MUTED, 12, false);
+        JLabel sub = Theme.label("Silakan login untuk melanjutkan", Theme.MUTED, 12, false);
         sub.setHorizontalAlignment(JLabel.CENTER);
 
         add(card, judul, 4);
@@ -54,7 +57,8 @@ public class LoginForm extends JFrame {
         add(card, Theme.label("Username", Theme.MUTED, 11, true), 4);
         add(card, txtUsername, 12);
         add(card, Theme.label("Password", Theme.MUTED, 11, true), 4);
-        add(card, txtPassword, 20);
+        add(card, txtPassword, 6);
+        add(card, chkShow, 16);
         add(card, btnLogin, 8);
         add(card, btnDaftar, 0);
 

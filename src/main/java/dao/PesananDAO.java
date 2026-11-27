@@ -12,6 +12,7 @@ import java.util.Random;
 import model.Pesanan;
 import model.RiwayatStatus;
 import org.springframework.stereotype.Repository;
+import util.CryptoUtil;
 
 @Repository
 public class PesananDAO {
@@ -110,9 +111,45 @@ public class PesananDAO {
             if (pesanan.getStatusPesanan() == null || pesanan.getStatusPesanan().isBlank()) {
                 pesanan.setStatusPesanan(Pesanan.MENUNGGU_PEMBAYARAN);
             }
+            if (pesanan.getPasswordValorant() != null) {
+                pesanan.setPasswordValorant(CryptoUtil.encrypt(pesanan.getPasswordValorant()));
+            }
             em.persist(pesanan);
+            em.flush();
+
+            RiwayatStatus awal = new RiwayatStatus();
+            awal.setIdPesanan(pesanan.getId());
+            awal.setStatusLama("Pesanan Dibuat");
+            awal.setStatusBaru(pesanan.getStatusPesanan());
+            awal.setWaktuPerubahan(pesanan.getTanggalPesanan());
+            em.persist(awal);
+
             transaction.commit();
             return pesanan;
+        } catch (RuntimeException ex) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw ex;
+        } finally {
+            em.close();
+        }
+    }
+
+    public void updateAkunValorant(int id, String idAkunBaru, String passwordBaru) {
+        EntityManager em = entityManagerFactory.createEntityManager();
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            Pesanan pesanan = em.find(Pesanan.class, id);
+            if (pesanan == null) {
+                throw new IllegalArgumentException("Pesanan dengan id " + id + " tidak ditemukan.");
+            }
+            pesanan.setIdAkunValorant(idAkunBaru);
+            if (passwordBaru != null && !passwordBaru.isBlank()) {
+                pesanan.setPasswordValorant(CryptoUtil.encrypt(passwordBaru));
+            }
+            transaction.commit();
         } catch (RuntimeException ex) {
             if (transaction.isActive()) {
                 transaction.rollback();

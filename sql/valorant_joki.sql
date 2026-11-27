@@ -44,7 +44,7 @@ CREATE TABLE pesanan (
     id_user INT NOT NULL,
     id_layanan INT NOT NULL,
     id_akun_valorant VARCHAR(100) NOT NULL,
-    password_valorant VARCHAR(100) NOT NULL,
+    password_valorant VARCHAR(255) NOT NULL,
     tanggal_pesanan DATETIME DEFAULT CURRENT_TIMESTAMP,
     total_harga DECIMAL(12,2) NOT NULL,
     status_pesanan ENUM(

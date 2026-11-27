@@ -6,6 +6,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -27,10 +28,10 @@ public class RegisterForm extends JFrame {
     private int row;
 
     public RegisterForm() {
-        setTitle("Daftar Akun");
+        setTitle("VALORANT JOKI - Daftar Akun");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);
-        setSize(400, 520);
+        setSize(410, 560);
         setLocationRelativeTo(null);
         setContentPane(build());
     }
@@ -40,24 +41,33 @@ public class RegisterForm extends JFrame {
         card.setBackground(Theme.CARD);
         card.setBorder(new EmptyBorder(24, 26, 26, 26));
 
+        char defaultEcho = txtPassword.getEchoChar();
+        JCheckBox chkShow = Theme.checkBox("Tampilkan password");
+        chkShow.addActionListener(e -> {
+            char echo = chkShow.isSelected() ? '\0' : defaultEcho;
+            txtPassword.setEchoChar(echo);
+            txtKonfirmasi.setEchoChar(echo);
+        });
+
         JButton btnDaftar = Theme.button("DAFTAR", true);
         JButton btnKembali = Theme.button("Kembali ke Login", false);
 
         JLabel judul = Theme.label("DAFTAR AKUN", Theme.TEXT, 22, true);
         judul.setHorizontalAlignment(JLabel.CENTER);
-        JLabel sub = Theme.label("Buat akun baru untuk memesan jasa joki", Theme.MUTED, 12, false);
+        JLabel sub = Theme.label("Buat akun pelanggan untuk memesan layanan joki", Theme.MUTED, 12, false);
         sub.setHorizontalAlignment(JLabel.CENTER);
 
         add(card, judul, 4);
         add(card, sub, 18);
         add(card, Theme.label("Nama Lengkap", Theme.MUTED, 11, true), 4);
         add(card, txtNama, 12);
-        add(card, Theme.label("Username", Theme.MUTED, 11, true), 4);
+        add(card, Theme.label("Username (min. 3 karakter, tanpa spasi)", Theme.MUTED, 11, true), 4);
         add(card, txtUsername, 12);
         add(card, Theme.label("Password (min. 6 karakter)", Theme.MUTED, 11, true), 4);
         add(card, txtPassword, 12);
         add(card, Theme.label("Konfirmasi Password", Theme.MUTED, 11, true), 4);
-        add(card, txtKonfirmasi, 18);
+        add(card, txtKonfirmasi, 6);
+        add(card, chkShow, 16);
         add(card, btnDaftar, 8);
         add(card, btnKembali, 0);
 
@@ -90,6 +100,12 @@ public class RegisterForm extends JFrame {
 
         if (nama.isEmpty() || username.isEmpty() || password.isEmpty() || konfirmasi.isEmpty()) {
             Dialog.warning(this, "Semua field wajib diisi.");
+            return;
+        }
+
+        if (username.length() < 3 || username.contains(" ")) {
+            Dialog.warning(this, "Username minimal 3 karakter dan tidak boleh mengandung spasi.");
+            txtUsername.requestFocus();
             return;
         }
 

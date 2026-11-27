@@ -73,6 +73,18 @@
 
     <build>
         <finalName>ValorantJoki</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>src/main/java/reports</directory>
+                <targetPath>reports</targetPath>
+                <includes>
+                    <include>*.jrxml</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

@@ -15,6 +15,7 @@
         <mapping class="model.User"/>
         <mapping class="model.Layanan"/>
         <mapping class="model.Pesanan"/>
+        <mapping class="model.Pembayaran"/>
         <mapping class="model.RiwayatStatus"/>
     </session-factory>
 </hibernate-configuration>

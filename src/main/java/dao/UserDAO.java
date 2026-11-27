@@ -7,6 +7,7 @@ import jakarta.persistence.PersistenceUnit;
 import jakarta.persistence.TypedQuery;
 import model.User;
 import org.springframework.stereotype.Repository;
+import util.PasswordHash;
 
 @Repository
 public class UserDAO {
@@ -22,12 +23,30 @@ public class UserDAO {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
             TypedQuery<User> query = em.createQuery(
-                    "SELECT u FROM User u WHERE u.username = :username AND u.password = :password",
+                    "SELECT u FROM User u WHERE u.username = :username",
                     User.class);
             query.setParameter("username", username);
-            query.setParameter("password", password);
             query.setMaxResults(1);
-            return query.getResultList().stream().findFirst().orElse(null);
+            User user = query.getResultList().stream().findFirst().orElse(null);
+            if (user == null || !PasswordHash.verify(password, user.getPassword())) {
+                return null;
+            }
+            if (!PasswordHash.isHashed(user.getPassword())) {
+                String hash = PasswordHash.hash(password);
+                EntityTransaction transaction = em.getTransaction();
+                try {
+                    transaction.begin();
+                    User tersimpan = em.find(User.class, user.getId());
+                    tersimpan.setPassword(hash);
+                    transaction.commit();
+                    user.setPassword(hash);
+                } catch (RuntimeException ex) {
+                    if (transaction.isActive()) {
+                        transaction.rollback();
+                    }
+                }
+            }
+            return user;
         } finally {
             em.close();
         }
@@ -63,6 +82,9 @@ public class UserDAO {
             transaction.begin();
             if (user.getRole() == null || user.getRole().isBlank()) {
                 user.setRole("user");
+            }
+            if (user.getPassword() != null && !PasswordHash.isHashed(user.getPassword())) {
+                user.setPassword(PasswordHash.hash(user.getPassword()));
             }
             em.persist(user);
             transaction.commit();
