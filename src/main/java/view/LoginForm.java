@@ -6,7 +6,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -40,10 +39,6 @@ public class LoginForm extends JFrame {
         card.setBackground(Theme.CARD);
         card.setBorder(new EmptyBorder(24, 26, 26, 26));
 
-        char defaultEcho = txtPassword.getEchoChar();
-        JCheckBox chkShow = Theme.checkBox("Tampilkan password");
-        chkShow.addActionListener(e -> txtPassword.setEchoChar(chkShow.isSelected() ? '\0' : defaultEcho));
-
         JButton btnLogin = Theme.button("LOGIN", true);
         JButton btnDaftar = Theme.button("Daftar Akun Baru", false);
 
@@ -57,8 +52,7 @@ public class LoginForm extends JFrame {
         add(card, Theme.label("Username", Theme.MUTED, 11, true), 4);
         add(card, txtUsername, 12);
         add(card, Theme.label("Password", Theme.MUTED, 11, true), 4);
-        add(card, txtPassword, 6);
-        add(card, chkShow, 16);
+        add(card, txtPassword, 16);
         add(card, btnLogin, 8);
         add(card, btnDaftar, 0);
 

@@ -10,11 +10,7 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.InputStream;
 import java.math.BigDecimal;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -24,7 +20,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.sql.DataSource;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
@@ -38,16 +33,9 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
-import main.Main;
 import model.Layanan;
 import model.Pembayaran;
 import model.Pesanan;
-import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperPrintManager;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.view.JasperViewer;
 import util.Dialog;
 import util.FormUtil;
 import util.Session;
@@ -55,8 +43,6 @@ import util.Theme;
 
 public class TransaksiPanel extends JPanel {
 
-    private static final String NAMA_LAPORAN = "Laporan_Transaksi.jrxml";
-    private static final String PATH_LAPORAN = "src/main/java/reports/" + NAMA_LAPORAN;
     private static final String[] KOLOM_RIWAYAT = {
         "Kode Pesanan", "Layanan", "Akun Valorant", "Metode",
         "Nominal", "Status Bayar", "Status Pesanan", "Tanggal Bayar"
@@ -275,16 +261,6 @@ public class TransaksiPanel extends JPanel {
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         footer.setOpaque(false);
 
-        JButton btnPreview = Theme.button("PREVIEW", false);
-        btnPreview.setMaximumSize(new Dimension(110, 38));
-        btnPreview.addActionListener(e -> lihatRiwayat());
-        footer.add(btnPreview);
-
-        JButton btnCetak = Theme.button("CETAK RIWAYAT", false);
-        btnCetak.setMaximumSize(new Dimension(150, 38));
-        btnCetak.addActionListener(e -> cetakRiwayat());
-        footer.add(btnCetak);
-
         JButton btnRefresh = Theme.button("REFRESH", false);
         btnRefresh.setMaximumSize(new Dimension(120, 38));
         btnRefresh.addActionListener(e -> refreshRiwayat());
@@ -438,67 +414,6 @@ public class TransaksiPanel extends JPanel {
             refreshRiwayat();
         } catch (RuntimeException ex) {
             Dialog.error(this, "Gagal menyimpan pembayaran.\n\n" + ex.getMessage());
-        }
-    }
-
-    private JasperPrint buatJasperPrint() throws Exception {
-        LocalDate dari = parseTanggal(txtDari.getText(), "Dari");
-        LocalDate sampai = parseTanggal(txtSampai.getText(), "Sampai");
-        if (dari == null) {
-            dari = LocalDate.of(2000, 1, 1);
-        }
-        if (sampai == null) {
-            sampai = LocalDate.now();
-        }
-        if (dari.isAfter(sampai)) {
-            throw new IllegalArgumentException(
-                    "Tanggal 'Dari' tidak boleh melebihi tanggal 'Sampai'.");
-        }
-
-        JasperReport report;
-        File file = new File(PATH_LAPORAN);
-        if (file.exists()) {
-            report = JasperCompileManager.compileReport(file.getAbsolutePath());
-        } else {
-            try (InputStream in = getClass().getResourceAsStream("/reports/" + NAMA_LAPORAN)) {
-                if (in == null) {
-                    throw new FileNotFoundException("File laporan " + NAMA_LAPORAN
-                            + " tidak ditemukan di " + PATH_LAPORAN);
-                }
-                report = JasperCompileManager.compileReport(in);
-            }
-        }
-
-        Map<String, Object> param = new HashMap<>();
-        param.put("tanggalDari", Timestamp.valueOf(dari.atStartOfDay()));
-        param.put("tanggalSampai", Timestamp.valueOf(sampai.atTime(23, 59, 59)));
-        String status = String.valueOf(cmbStatus.getSelectedItem());
-        param.put("statusPesanan", "Semua");
-        param.put("statusPembayaran", "Semua Status".equals(status) ? "Semua" : status);
-        param.put("idUser", Session.getUser().getId());
-
-        DataSource ds = Main.getContext().getBean(DataSource.class);
-        try (java.sql.Connection conn = ds.getConnection()) {
-            return JasperFillManager.fillReport(report, param, conn);
-        }
-    }
-
-    private void lihatRiwayat() {
-        try {
-            JasperViewer.viewReport(buatJasperPrint(), false);
-        } catch (Exception ex) {
-            Dialog.error(this, "Gagal menampilkan riwayat pembelian.\n\n" + ex.getMessage());
-        }
-    }
-
-    private void cetakRiwayat() {
-        try {
-            boolean dicetak = JasperPrintManager.printReport(buatJasperPrint(), true);
-            if (!dicetak) {
-                Dialog.info(this, "Pencetakan dibatalkan.");
-            }
-        } catch (Exception ex) {
-            Dialog.error(this, "Gagal mencetak riwayat pembelian.\n\n" + ex.getMessage());
         }
     }
 

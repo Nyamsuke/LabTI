@@ -25,13 +25,11 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import main.Main;
 import model.Layanan;
@@ -39,7 +37,6 @@ import model.Pembayaran;
 import model.Pesanan;
 import model.User;
 import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperPrintManager;
@@ -52,7 +49,6 @@ public class LaporanTransaksiPanel extends JPanel {
 
     private static final String NAMA_LAPORAN = "Laporan_Transaksi.jrxml";
     private static final String PATH_LAPORAN = "src/main/java/reports/" + NAMA_LAPORAN;
-    private static final String DEFAULT_PDF = "Laporan_Transaksi.pdf";
     private static final DateTimeFormatter FORMAT_TANGGAL = DateTimeFormatter.ISO_LOCAL_DATE;
 
     private static final String[] KOLOM = {
@@ -104,7 +100,7 @@ public class LaporanTransaksiPanel extends JPanel {
         headerText.setLayout(new BoxLayout(headerText, BoxLayout.Y_AXIS));
         headerText.add(Theme.label("LAPORAN TRANSAKSI & PENDAPATAN", Theme.TEXT, 16, true));
         JLabel ket = Theme.label(
-                "Filter berdasarkan periode tanggal (yyyy-MM-dd) dan status pesanan, lalu cetak atau ekspor PDF melalui JasperReports.",
+                "Filter berdasarkan periode tanggal (yyyy-MM-dd) dan status pesanan, lalu preview atau cetak riwayat pembelian melalui JasperReports.",
                 Theme.MUTED, 11, false);
         ket.setBorder(new EmptyBorder(4, 0, 0, 0));
         headerText.add(ket);
@@ -134,17 +130,13 @@ public class LaporanTransaksiPanel extends JPanel {
         btnTampil.addActionListener(e -> refreshPreview());
         kontrol.add(btnTampil);
 
-        JButton btnLihat = tombol("PREVIEW JASPER", false);
-        btnLihat.addActionListener(e -> lihat());
-        kontrol.add(btnLihat);
-
-        JButton btnCetak = tombol("CETAK LAPORAN", true);
+        JButton btnCetak = tombol("CETAK RIWAYAT PEMBAYARAN", true);
         btnCetak.addActionListener(e -> cetak());
         kontrol.add(btnCetak);
 
-        JButton btnEkspor = tombol("EKSPOR PDF", false);
-        btnEkspor.addActionListener(e -> eksporPdf());
-        kontrol.add(btnEkspor);
+        JButton btnLihat = tombol("PREVIEW RIWAYAT", false);
+        btnLihat.addActionListener(e -> lihat());
+        kontrol.add(btnLihat);
 
         card.add(kontrol, BorderLayout.CENTER);
         atas.add(card);
@@ -335,28 +327,6 @@ public class LaporanTransaksiPanel extends JPanel {
             }
         } catch (Exception ex) {
             Dialog.error(this, "Gagal mencetak laporan.\n\n" + ex.getMessage());
-        }
-    }
-
-    private void eksporPdf() {
-        try {
-            JasperPrint jp = buatJasperPrint();
-            JFileChooser chooser = new JFileChooser(new File("src/main/java/reports"));
-            chooser.setDialogTitle("Simpan Laporan Transaksi PDF");
-            chooser.setSelectedFile(new File("src/main/java/reports", DEFAULT_PDF));
-            chooser.setFileFilter(new FileNameExtensionFilter("PDF Document (*.pdf)", "pdf"));
-
-            if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
-                return;
-            }
-            File target = chooser.getSelectedFile();
-            if (!target.getName().toLowerCase().endsWith(".pdf")) {
-                target = new File(target.getParentFile(), target.getName() + ".pdf");
-            }
-            JasperExportManager.exportReportToPdfFile(jp, target.getAbsolutePath());
-            Dialog.info(this, "Laporan PDF berhasil diekspor ke:\n" + target.getAbsolutePath());
-        } catch (Exception ex) {
-            Dialog.error(this, "Gagal mengekspor PDF.\n\n" + ex.getMessage());
         }
     }
 }
