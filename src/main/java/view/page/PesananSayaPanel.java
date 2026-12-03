@@ -30,8 +30,8 @@ import model.Layanan;
 import model.Pembayaran;
 import model.Pesanan;
 import model.RiwayatStatus;
-import util.CryptoUtil;
 import util.Dialog;
+import util.FormUtil;
 import util.Session;
 import util.Theme;
 
@@ -241,12 +241,12 @@ public class PesananSayaPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(4, 6, 4, 6);
 
-        barisDetail(panel, gbc, "Kode Pesanan", p.getKodePesanan());
-        barisDetail(panel, gbc, "Layanan", layanan == null ? "-"
+        FormUtil.baris(panel, gbc, "Kode Pesanan", p.getKodePesanan());
+        FormUtil.baris(panel, gbc, "Layanan", layanan == null ? "-"
                 : layanan.getNamaLayanan() + " (" + layanan.getRankAwal() + " -> " + layanan.getRankTujuan() + ")");
-        barisDetail(panel, gbc, "ID Akun Valorant", p.getIdAkunValorant());
+        FormUtil.baris(panel, gbc, "ID Akun Valorant", p.getIdAkunValorant());
 
-        JPasswordField pwd = new JPasswordField(CryptoUtil.decrypt(p.getPasswordValorant()), 22);
+        JPasswordField pwd = new JPasswordField(p.getPasswordValorant(), 22);
         pwd.setEditable(false);
         char defaultEcho = pwd.getEchoChar();
         JCheckBox chk = new JCheckBox("Tampilkan");
@@ -254,18 +254,18 @@ public class PesananSayaPanel extends JPanel {
         JPanel pwdPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         pwdPanel.add(pwd);
         pwdPanel.add(chk);
-        barisKomponen(panel, gbc, "Password Valorant", pwdPanel);
+        FormUtil.barisKomponen(panel, gbc, "Password Valorant", pwdPanel);
 
-        barisDetail(panel, gbc, "Total Tagihan", p.getTotalFormat());
-        barisDetail(panel, gbc, "Status Pesanan", p.getStatusPesanan());
-        barisDetail(panel, gbc, "Tanggal Pesan", p.getTanggalFormat());
+        FormUtil.baris(panel, gbc, "Total Tagihan", p.getTotalFormat());
+        FormUtil.baris(panel, gbc, "Status Pesanan", p.getStatusPesanan());
+        FormUtil.baris(panel, gbc, "Tanggal Pesan", p.getTanggalFormat());
 
         List<Pembayaran> bayarList = pembayaranDAO.findByPesanan(p.getId());
         if (bayarList.isEmpty()) {
-            barisDetail(panel, gbc, "Pembayaran", "Belum ada pembayaran terkirim");
+            FormUtil.baris(panel, gbc, "Pembayaran", "Belum ada pembayaran terkirim");
         } else {
             for (Pembayaran b : bayarList) {
-                barisDetail(panel, gbc, "Pembayaran",
+                FormUtil.baris(panel, gbc, "Pembayaran",
                         b.getMetode() + " | " + b.getNominalFormat() + " | " + b.getStatusPembayaran());
             }
         }
@@ -316,7 +316,7 @@ public class PesananSayaPanel extends JPanel {
 
         JTextField txtAkunBaru = new JTextField(p.getIdAkunValorant(), 22);
         JPasswordField txtPasswordBaru = new JPasswordField(
-                CryptoUtil.decrypt(p.getPasswordValorant()), 22);
+                p.getPasswordValorant(), 22);
         char defaultEcho = txtPasswordBaru.getEchoChar();
         JCheckBox chkShow = new JCheckBox("Tampilkan password");
         chkShow.addActionListener(e -> txtPasswordBaru.setEchoChar(chkShow.isSelected() ? '\0' : defaultEcho));
@@ -327,10 +327,10 @@ public class PesananSayaPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(5, 6, 5, 6);
 
-        barisDetail(form, gbc, "Kode Pesanan", p.getKodePesanan());
-        barisKomponen(form, gbc, "ID Akun Valorant", txtAkunBaru);
-        barisKomponen(form, gbc, "Password Valorant", txtPasswordBaru);
-        barisKomponen(form, gbc, "", chkShow);
+        FormUtil.baris(form, gbc, "Kode Pesanan", p.getKodePesanan());
+        FormUtil.barisKomponen(form, gbc, "ID Akun Valorant", txtAkunBaru);
+        FormUtil.barisKomponen(form, gbc, "Password Valorant", txtPasswordBaru);
+        FormUtil.barisKomponen(form, gbc, "", chkShow);
 
         int opsi = JOptionPane.showConfirmDialog(this, form,
                 "Perbarui Identitas Akun Valorant",
@@ -348,7 +348,7 @@ public class PesananSayaPanel extends JPanel {
 
         try {
             pesananDAO.updateAkunValorant(p.getId(), akun, pass);
-            Dialog.info(this, "Identitas akun Valorant berhasil diperbarui dan dienkripsi ulang.");
+            Dialog.info(this, "Identitas akun Valorant berhasil diperbarui.");
             refresh();
             if (sesudahUbah != null) {
                 sesudahUbah.run();
@@ -382,19 +382,4 @@ public class PesananSayaPanel extends JPanel {
         }
     }
 
-    private void barisDetail(JPanel panel, GridBagConstraints gbc, String label, String nilai) {
-        barisKomponen(panel, gbc, label, new JLabel(nilai == null ? "-" : nilai));
-    }
-
-    private void barisKomponen(JPanel panel, GridBagConstraints gbc, String label, java.awt.Component comp) {
-        gbc.gridwidth = 1;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.WEST;
-        panel.add(new JLabel("<html><b>" + label + "</b></html>"), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        panel.add(comp, gbc);
-        gbc.gridy++;
-    }
 }

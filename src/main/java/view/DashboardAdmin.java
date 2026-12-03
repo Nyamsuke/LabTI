@@ -11,15 +11,10 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.InputStream;
 import java.math.BigDecimal;
-import java.sql.Connection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.sql.DataSource;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -34,13 +29,6 @@ import model.Layanan;
 import model.Pembayaran;
 import model.Pesanan;
 import model.User;
-import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperPrintManager;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.view.JasperViewer;
-import org.springframework.context.ApplicationContext;
 import util.Dialog;
 import util.Session;
 import util.Theme;
@@ -51,9 +39,6 @@ import view.page.LaporanTransaksiPanel;
 import view.page.LayananPanel;
 
 public class DashboardAdmin extends DashboardBase {
-
-    private static final String NAMA_LAPORAN = "Simple_Blue.jrxml";
-    private static final String PATH_LAPORAN = "src/main/java/reports/" + NAMA_LAPORAN;
 
     private final LayananDAO layananDAO = Main.getContext().getBean(LayananDAO.class);
     private final PesananDAO pesananDAO = Main.getContext().getBean(PesananDAO.class);
@@ -166,17 +151,9 @@ public class DashboardAdmin extends DashboardBase {
                     "Preview tabel, cetak, dan ekspor PDF rekap transaksi");
         });
 
-        JButton btnLaporanLayanan = tombol("LAPORAN LAYANAN", false);
-        btnLaporanLayanan.addActionListener(e -> reportActionPerformed(null));
-
-        JButton btnCetakLayanan = tombol("CETAK LAYANAN", false);
-        btnCetakLayanan.addActionListener(e -> cetakLaporan());
-
         tombol.add(btnKePesanan);
         tombol.add(btnKePembayaran);
         tombol.add(btnLaporanTransaksi);
-        tombol.add(btnLaporanLayanan);
-        tombol.add(btnCetakLayanan);
         welcomeCard.add(tombol);
 
         atas.add(welcomeCard);
@@ -299,50 +276,4 @@ public class DashboardAdmin extends DashboardBase {
         return button;
     }
 
-    private void reportActionPerformed(java.awt.event.ActionEvent evt) {
-        try {
-            JasperPrint jp = buatJasperPrint();
-            JasperViewer.viewReport(jp, false);
-        } catch (Exception ex) {
-            Dialog.error(this, "Gagal menampilkan laporan.\n\n" + ex.getMessage());
-        }
-    }
-
-    private void cetakLaporan() {
-        try {
-            JasperPrint jp = buatJasperPrint();
-            boolean berhasil = JasperPrintManager.printReport(jp, true);
-            if (!berhasil) {
-                Dialog.info(this, "Pencetakan dibatalkan.");
-            }
-        } catch (Exception ex) {
-            Dialog.error(this, "Gagal mencetak laporan.\n\n" + ex.getMessage());
-        }
-    }
-
-    private JasperPrint buatJasperPrint() throws Exception {
-        JasperReport jr = kompilLaporan();
-
-        ApplicationContext context = Main.getContext();
-        DataSource ds = context.getBean(DataSource.class);
-        try (Connection conn = ds.getConnection()) {
-            Map<String, Object> param = new HashMap<>();
-            return JasperFillManager.fillReport(jr, param, conn);
-        }
-    }
-
-    private JasperReport kompilLaporan() throws Exception {
-        File file = new File(PATH_LAPORAN);
-        if (file.exists()) {
-            return JasperCompileManager.compileReport(file.getAbsolutePath());
-        }
-
-        try (InputStream in = getClass().getResourceAsStream("/reports/" + NAMA_LAPORAN)) {
-            if (in == null) {
-                throw new FileNotFoundException("File laporan " + NAMA_LAPORAN
-                        + " tidak ditemukan di " + PATH_LAPORAN);
-            }
-            return JasperCompileManager.compileReport(in);
-        }
-    }
 }

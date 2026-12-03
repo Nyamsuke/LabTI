@@ -36,8 +36,8 @@ import model.Pembayaran;
 import model.Pesanan;
 import model.RiwayatStatus;
 import model.User;
-import util.CryptoUtil;
 import util.Dialog;
+import util.FormUtil;
 import util.Theme;
 
 public class KelolaPesananPanel extends JPanel {
@@ -450,7 +450,7 @@ public class KelolaPesananPanel extends JPanel {
 
         User user = userDAO.findById(p.getIdUser());
         Layanan layanan = layananDAO.findById(p.getIdLayanan());
-        String plainPassword = CryptoUtil.decrypt(p.getPasswordValorant());
+        String plainPassword = p.getPasswordValorant();
 
         JPanel panel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
@@ -458,10 +458,10 @@ public class KelolaPesananPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(4, 6, 4, 6);
 
-        baris(panel, gbc, "Kode Pesanan", p.getKodePesanan());
-        baris(panel, gbc, "Pelanggan", user == null ? "-"
+        FormUtil.baris(panel, gbc, "Kode Pesanan", p.getKodePesanan());
+        FormUtil.baris(panel, gbc, "Pelanggan", user == null ? "-"
                 : user.getNama() + " (@" + user.getUsername() + ")");
-        baris(panel, gbc, "Paket Layanan", layanan == null ? "-"
+        FormUtil.baris(panel, gbc, "Paket Layanan", layanan == null ? "-"
                 : layanan.getNamaLayanan() + " (" + layanan.getRankAwal() + " -> " + layanan.getRankTujuan() + ")");
 
         JPanel akunPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
@@ -471,7 +471,7 @@ public class KelolaPesananPanel extends JPanel {
         btnSalinAkun.addActionListener(e -> salinKeClipboard(p.getIdAkunValorant(), "ID Akun Valorant"));
         akunPanel.add(txtAkun);
         akunPanel.add(btnSalinAkun);
-        barisKomponen(panel, gbc, "ID Akun Valorant", akunPanel);
+        FormUtil.barisKomponen(panel, gbc, "ID Akun Valorant", akunPanel);
 
         JPasswordField password = new JPasswordField(plainPassword, 20);
         password.setEditable(false);
@@ -484,18 +484,18 @@ public class KelolaPesananPanel extends JPanel {
         passwordPanel.add(password);
         passwordPanel.add(tampilkan);
         passwordPanel.add(btnSalinPass);
-        barisKomponen(panel, gbc, "Password Valorant", passwordPanel);
+        FormUtil.barisKomponen(panel, gbc, "Password Valorant", passwordPanel);
 
-        baris(panel, gbc, "Total Tagihan", p.getTotalFormat());
-        baris(panel, gbc, "Status Pesanan", p.getStatusPesanan());
-        baris(panel, gbc, "Tanggal Pesanan", p.getTanggalFormat());
+        FormUtil.baris(panel, gbc, "Total Tagihan", p.getTotalFormat());
+        FormUtil.baris(panel, gbc, "Status Pesanan", p.getStatusPesanan());
+        FormUtil.baris(panel, gbc, "Tanggal Pesanan", p.getTanggalFormat());
 
         List<Pembayaran> pembayaranList = pembayaranDAO.findByPesanan(p.getId());
         if (pembayaranList.isEmpty()) {
-            baris(panel, gbc, "Data Pembayaran", "Belum ada pembayaran terkirim");
+            FormUtil.baris(panel, gbc, "Data Pembayaran", "Belum ada pembayaran terkirim");
         } else {
             for (Pembayaran b : pembayaranList) {
-                baris(panel, gbc, "Data Pembayaran", b.getMetode() + " | " + b.getNominalFormat()
+                FormUtil.baris(panel, gbc, "Data Pembayaran", b.getMetode() + " | " + b.getNominalFormat()
                         + " | " + b.getStatusPembayaran() + " | " + b.getTanggalFormat());
             }
         }
@@ -532,20 +532,4 @@ public class KelolaPesananPanel extends JPanel {
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void baris(JPanel panel, GridBagConstraints gbc, String label, String nilai) {
-        barisKomponen(panel, gbc, label, new JLabel(nilai == null ? "-" : nilai));
-    }
-
-    private void barisKomponen(JPanel panel, GridBagConstraints gbc, String label,
-            java.awt.Component komponen) {
-        gbc.gridwidth = 1;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.WEST;
-        panel.add(new JLabel("<html><b>" + label + "</b></html>"), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        panel.add(komponen, gbc);
-        gbc.gridy++;
-    }
 }

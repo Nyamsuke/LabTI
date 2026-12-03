@@ -23,6 +23,10 @@ public class Pembayaran {
         MENUNGGU_KONFIRMASI, DIKONFIRMASI, DITOLAK
     };
 
+    public static final String[] METODE = {
+        "Transfer Bank", "E-Wallet", "QRIS"
+    };
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")

@@ -128,7 +128,7 @@ public class KelolaPembayaranPanel extends JPanel {
 
         cmbMetode.setPreferredSize(new Dimension(145, 38));
         cmbMetode.addItem("Semua Metode");
-        for (String m : PembayaranPanel.METODE) {
+        for (String m : Pembayaran.METODE) {
             cmbMetode.addItem(m);
         }
         cmbMetode.addActionListener(e -> refresh());

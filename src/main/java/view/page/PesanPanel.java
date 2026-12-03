@@ -22,6 +22,7 @@ import javax.swing.border.EmptyBorder;
 import model.Layanan;
 import model.Pesanan;
 import util.Dialog;
+import util.FormUtil;
 import util.Session;
 import util.Theme;
 
@@ -72,10 +73,10 @@ public class PesanPanel extends JPanel {
         card.add(info, gbc);
         gbc.gridy++;
 
-        tambahBaris(card, gbc, "Paket Layanan", cmbLayanan);
-        tambahBaris(card, gbc, "Target Peningkatan", lblTargetRank);
-        tambahBaris(card, gbc, "Deskripsi Paket", lblDeskripsi);
-        tambahBaris(card, gbc, "Total Biaya", lblHarga);
+        FormUtil.tambahBaris(card, gbc, "Paket Layanan", cmbLayanan);
+        FormUtil.tambahBaris(card, gbc, "Target Peningkatan", lblTargetRank);
+        FormUtil.tambahBaris(card, gbc, "Deskripsi Paket", lblDeskripsi);
+        FormUtil.tambahBaris(card, gbc, "Total Biaya", lblHarga);
 
         JSeparator sep = new JSeparator();
         sep.setForeground(Theme.BORDER);
@@ -92,14 +93,14 @@ public class PesanPanel extends JPanel {
         gbc.gridy++;
 
         JLabel catatanAkun = Theme.label(
-                "Masukkan Riot ID / Username akun (contoh: PlayerOne#SEA). Password dienkripsi otomatis (AES-GCM).",
+                "Masukkan Riot ID / Username akun (contoh: PlayerOne#SEA).",
                 Theme.MUTED, 11, false);
         gbc.insets = new Insets(0, 4, 10, 4);
         card.add(catatanAkun, gbc);
         gbc.gridy++;
 
-        tambahBaris(card, gbc, "ID Akun Valorant", txtAkun);
-        tambahBaris(card, gbc, "Password Valorant", txtPassword);
+        FormUtil.tambahBaris(card, gbc, "ID Akun Valorant", txtAkun);
+        FormUtil.tambahBaris(card, gbc, "Password Valorant", txtPassword);
 
         char defaultEcho = txtPassword.getEchoChar();
         JCheckBox chkShow = Theme.checkBox("Tampilkan password Valorant");
@@ -137,21 +138,6 @@ public class PesanPanel extends JPanel {
 
         add(card, BorderLayout.NORTH);
         muatUlangLayanan();
-    }
-
-    private void tambahBaris(JPanel panel, GridBagConstraints gbc, String label, Component field) {
-        gbc.gridwidth = 1;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(6, 4, 6, 16);
-        panel.add(Theme.label(label, Theme.MUTED, 11, true), gbc);
-
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        gbc.insets = new Insets(6, 4, 6, 4);
-        panel.add(field, gbc);
-        gbc.gridy++;
     }
 
     public final void muatUlangLayanan() {

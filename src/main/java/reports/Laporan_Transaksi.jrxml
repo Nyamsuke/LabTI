@@ -3,6 +3,8 @@
 	<parameter name="tanggalDari" class="java.sql.Timestamp"/>
 	<parameter name="tanggalSampai" class="java.sql.Timestamp"/>
 	<parameter name="statusPesanan" class="java.lang.String"/>
+	<parameter name="statusPembayaran" class="java.lang.String"/>
+	<parameter name="idUser" class="java.lang.Integer"/>
 	<queryString language="SQL">
 		<![CDATA[SELECT p.kode_pesanan,
        u.username,
@@ -21,6 +23,9 @@ LEFT JOIN pembayaran b ON b.id_pesanan = p.id
   AND b.id = (SELECT MAX(b2.id) FROM pembayaran b2 WHERE b2.id_pesanan = p.id)
 WHERE p.tanggal_pesanan BETWEEN $P{tanggalDari} AND $P{tanggalSampai}
   AND ($P{statusPesanan} = 'Semua' OR p.status_pesanan = $P{statusPesanan})
+  AND ($P{statusPembayaran} = 'Semua'
+       OR COALESCE(b.status_pembayaran, 'Belum Bayar') = $P{statusPembayaran})
+  AND ($P{idUser} = 0 OR p.id_user = $P{idUser})
 ORDER BY p.tanggal_pesanan DESC, p.id DESC]]>
 	</queryString>
 	<field name="kode_pesanan" class="java.lang.String"/>
@@ -54,14 +59,14 @@ ORDER BY p.tanggal_pesanan DESC, p.id DESC]]>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font size="22" isBold="true"/>
 					</textElement>
-					<text><![CDATA[LAPORAN TRANSAKSI - VALORANT JOKI]]></text>
+					<text><![CDATA[RIWAYAT PEMBELIAN - VALORANT JOKI]]></text>
 				</staticText>
 				<textField>
 					<reportElement x="0" y="40" width="802" height="18" forecolor="#F2F2F4" uuid="f1a2b3c4-d5e6-4789-89ab-cdef01234567"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font size="10"/>
 					</textElement>
-					<textFieldExpression><![CDATA["Periode: " + new java.text.SimpleDateFormat("yyyy-MM-dd").format($P{tanggalDari}) + " s/d " + new java.text.SimpleDateFormat("yyyy-MM-dd").format($P{tanggalSampai}) + "  |  Filter Status: " + $P{statusPesanan}]]></textFieldExpression>
+					<textFieldExpression><![CDATA["Periode: " + new java.text.SimpleDateFormat("yyyy-MM-dd").format($P{tanggalDari}) + " s/d " + new java.text.SimpleDateFormat("yyyy-MM-dd").format($P{tanggalSampai}) + "  |  Status Pesanan: " + $P{statusPesanan} + "  |  Status Pembayaran: " + $P{statusPembayaran}]]></textFieldExpression>
 				</textField>
 			</frame>
 		</band>

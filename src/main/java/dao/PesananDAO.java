@@ -12,7 +12,6 @@ import java.util.Random;
 import model.Pesanan;
 import model.RiwayatStatus;
 import org.springframework.stereotype.Repository;
-import util.CryptoUtil;
 
 @Repository
 public class PesananDAO {
@@ -111,9 +110,6 @@ public class PesananDAO {
             if (pesanan.getStatusPesanan() == null || pesanan.getStatusPesanan().isBlank()) {
                 pesanan.setStatusPesanan(Pesanan.MENUNGGU_PEMBAYARAN);
             }
-            if (pesanan.getPasswordValorant() != null) {
-                pesanan.setPasswordValorant(CryptoUtil.encrypt(pesanan.getPasswordValorant()));
-            }
             em.persist(pesanan);
             em.flush();
 
@@ -147,7 +143,7 @@ public class PesananDAO {
             }
             pesanan.setIdAkunValorant(idAkunBaru);
             if (passwordBaru != null && !passwordBaru.isBlank()) {
-                pesanan.setPasswordValorant(CryptoUtil.encrypt(passwordBaru));
+                pesanan.setPasswordValorant(passwordBaru);
             }
             transaction.commit();
         } catch (RuntimeException ex) {

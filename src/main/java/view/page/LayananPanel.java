@@ -24,6 +24,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import model.Layanan;
 import util.Dialog;
+import util.FormUtil;
 import util.Theme;
 
 public class LayananPanel extends JPanel {
@@ -388,12 +389,12 @@ public class LayananPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(5, 6, 5, 6);
 
-        tambahBaris(form, gbc, "Nama Layanan", txtNama);
-        tambahBaris(form, gbc, "Rank Awal", txtAwal);
-        tambahBaris(form, gbc, "Rank Tujuan", txtTujuan);
-        tambahBaris(form, gbc, "Harga (Rp)", txtHarga);
-        tambahBaris(form, gbc, "Status", cmbStatus);
-        tambahBaris(form, gbc, "Deskripsi", new JScrollPane(txtDeskripsi));
+        FormUtil.tambahBaris(form, gbc, "Nama Layanan", txtNama);
+        FormUtil.tambahBaris(form, gbc, "Rank Awal", txtAwal);
+        FormUtil.tambahBaris(form, gbc, "Rank Tujuan", txtTujuan);
+        FormUtil.tambahBaris(form, gbc, "Harga (Rp)", txtHarga);
+        FormUtil.tambahBaris(form, gbc, "Status", cmbStatus);
+        FormUtil.tambahBaris(form, gbc, "Deskripsi", new JScrollPane(txtDeskripsi));
 
         while (true) {
             int pilihan = JOptionPane.showConfirmDialog(this, form, judul,
@@ -433,14 +434,4 @@ public class LayananPanel extends JPanel {
         }
     }
 
-    private void tambahBaris(JPanel panel, GridBagConstraints gbc, String label, java.awt.Component field) {
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.WEST;
-        panel.add(new JLabel(label), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        panel.add(field, gbc);
-        gbc.gridy++;
-    }
 }

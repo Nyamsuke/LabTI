@@ -30,10 +30,9 @@ import util.Session;
 import util.Theme;
 import view.component.NavButton;
 import view.page.LayananPanel;
-import view.page.PembayaranPanel;
 import view.page.PesanPanel;
 import view.page.PesananSayaPanel;
-import view.page.RiwayatTransaksiPanel;
+import view.page.TransaksiPanel;
 
 public class DashboardUser extends DashboardBase {
 
@@ -57,9 +56,8 @@ public class DashboardUser extends DashboardBase {
     private final JTable tabelTerbaru = new JTable(terbaruModel);
 
     private PesanPanel pesanPanel;
-    private PembayaranPanel pembayaranPanel;
     private PesananSayaPanel pesananSayaPanel;
-    private RiwayatTransaksiPanel riwayatTransaksiPanel;
+    private TransaksiPanel transaksiPanel;
 
     public DashboardUser() {
         setTitle("VALORANT JOKI - Dashboard User");
@@ -74,28 +72,20 @@ public class DashboardUser extends DashboardBase {
                 "Daftar Layanan", "Cari dan pilih paket joki rank yang tersedia");
         navLayanan.addActionListener(e -> layananPanel.refresh());
 
-        riwayatTransaksiPanel = new RiwayatTransaksiPanel(pembayaranDAO, pesananDAO, layananDAO);
-        pesananSayaPanel = new PesananSayaPanel(pesananDAO, layananDAO, pembayaranDAO, riwayatDAO, () -> {
-            if (pembayaranPanel != null) {
-                pembayaranPanel.muatUlangPesanan();
-            }
-            riwayatTransaksiPanel.refresh();
+        transaksiPanel = new TransaksiPanel(pesananDAO, layananDAO, pembayaranDAO, () -> {
+            pesananSayaPanel.refresh();
             refreshBeranda();
         });
 
-        pembayaranPanel = new PembayaranPanel(
-                pesananDAO, layananDAO, pembayaranDAO,
-                () -> {
-                    pesananSayaPanel.refresh();
-                    riwayatTransaksiPanel.refresh();
-                    refreshBeranda();
-                });
+        pesananSayaPanel = new PesananSayaPanel(pesananDAO, layananDAO, pembayaranDAO, riwayatDAO, () -> {
+            transaksiPanel.refreshSemua();
+            refreshBeranda();
+        });
 
         pesanPanel = new PesanPanel(pesananDAO, layananDAO,
                 () -> {
                     pesananSayaPanel.refresh();
-                    pembayaranPanel.muatUlangPesanan();
-                    riwayatTransaksiPanel.refresh();
+                    transaksiPanel.refreshSemua();
                     refreshBeranda();
                 });
 
@@ -103,18 +93,13 @@ public class DashboardUser extends DashboardBase {
                 "Pemesanan Layanan", "Pilih paket layanan dan masukkan identitas akun Valorant");
         navPesan.addActionListener(e -> pesanPanel.muatUlangLayanan());
 
-        NavButton navPembayaran = addNav("Pembayaran", "pembayaran", pembayaranPanel,
-                "Pembayaran Pesanan", "Kirim pembayaran dan pantau tagihan yang belum dibayar");
-        navPembayaran.addActionListener(e -> pembayaranPanel.muatUlangPesanan());
+        NavButton navTransaksi = addNav("Pembayaran & Riwayat", "transaksi", transaksiPanel,
+                "Pembayaran & Riwayat Pembelian", "Kirim pembayaran dan cetak riwayat pembelian Anda");
+        navTransaksi.addActionListener(e -> transaksiPanel.refreshSemua());
 
         NavButton navPesananSaya = addNav("Pesanan Saya", "pesananSaya", pesananSayaPanel,
                 "Pesanan Saya", "Pantau progres, detail status, dan identitas akun Valorant Anda");
         navPesananSaya.addActionListener(e -> pesananSayaPanel.refresh());
-
-        NavButton navRiwayat = addNav("Riwayat Transaksi", "riwayatTransaksi",
-                riwayatTransaksiPanel,
-                "Riwayat Transaksi", "Lihat dan filter seluruh riwayat pembayaran Anda");
-        navRiwayat.addActionListener(e -> riwayatTransaksiPanel.refresh());
 
         refreshBeranda();
         showPage("beranda", "Dashboard Pelanggan", "Ringkasan pesanan dan akses cepat layanan joki");
@@ -159,9 +144,9 @@ public class DashboardUser extends DashboardBase {
 
         JButton btnBayar = Theme.button("BAYAR PESANAN", false);
         btnBayar.addActionListener(e -> {
-            pembayaranPanel.muatUlangPesanan();
-            showPage("pembayaran", "Pembayaran Pesanan",
-                    "Kirim pembayaran dan pantau tagihan yang belum dibayar");
+            transaksiPanel.tampilkanPembayaran();
+            showPage("transaksi", "Pembayaran & Riwayat Pembelian",
+                    "Kirim pembayaran dan cetak riwayat pembelian Anda");
         });
 
         JButton btnPesanan = Theme.button("PESANAN SAYA", false);

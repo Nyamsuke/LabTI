@@ -310,6 +310,8 @@ public class LaporanTransaksiPanel extends JPanel {
         param.put("tanggalDari", Timestamp.valueOf(dari.atStartOfDay()));
         param.put("tanggalSampai", Timestamp.valueOf(sampai.atTime(23, 59, 59)));
         param.put("statusPesanan", String.valueOf(cmbStatus.getSelectedItem()));
+        param.put("statusPembayaran", "Semua");
+        param.put("idUser", 0);
 
         DataSource ds = Main.getContext().getBean(DataSource.class);
         try (java.sql.Connection conn = ds.getConnection()) {
